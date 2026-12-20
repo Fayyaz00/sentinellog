@@ -1,3 +1,9 @@
 2026-01-10 14:35:00 INFO auth-service Login attempt for user_17
 2026-01-10 14:35:02 WARN auth-service Invalid credentials for user_17
 2026-01-10 14:35:05 ERROR auth-service Database connection failed
+2026-01-10 14:35:09 WARN auth-service Invalid credentials for user_23
+2026-01-10 14:35:13 WARNING auth-service Invalid credentials for user_17
+2026-01-10 14:35:18 ERROR auth-service Database connection failed
+2026-01-10 14:35:21 WARN auth-service Invalid credentials for user_41
+2026-01-10 14:35:26 WARN auth-service Invalid credentials for user_23
+2026-01-10 14:35:31 WARN admin-api Invalid credentials for user_52

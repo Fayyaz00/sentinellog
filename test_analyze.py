@@ -1,7 +1,9 @@
 import contextlib
 import io
+import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -76,6 +78,45 @@ class LogAnalysisTests(unittest.TestCase):
         group = analyze_lines([line] * 8).failed_logins["auth"]
         self.assertEqual(group.count, 8)
         self.assertEqual(group.example_lines, [1, 2, 3, 4, 5])
+
+    def test_cli_accepts_utf8_bom_on_first_line(self):
+        script = Path(__file__).with_name("analyze.py")
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "input.log"
+            log.write_text("2026-01-10 14:35:00 INFO auth Login attempt\n", encoding="utf-8-sig")
+            result = subprocess.run(
+                [sys.executable, str(script), str(log)],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+                check=False,
+            )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("INFO: 1\n", result.stdout)
+        self.assertIn("Unrecognized: 0\n", result.stdout)
+
+    def test_cli_escapes_characters_unsupported_by_stdout(self):
+        script = Path(__file__).with_name("analyze.py")
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "input.log"
+            log.write_text(
+                "2026-01-10 14:35:00 ERROR auth Profile lookup failed for user_\u96ea\n",
+                encoding="utf-8",
+            )
+            result = subprocess.run(
+                [sys.executable, str(script), str(log)],
+                capture_output=True,
+                text=True,
+                encoding="cp1252",
+                env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+                check=False,
+            )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(r"Profile lookup failed for user_\u96ea (example lines: 1)", result.stdout)
+        self.assertIn("Failed-login findings (threshold: 5):\n  None\n", result.stdout)
 
     def test_invalid_thresholds_are_rejected_by_cli(self):
         script = Path(__file__).with_name("analyze.py")
