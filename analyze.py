@@ -2,6 +2,7 @@
 
 import argparse
 import re
+import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -133,7 +134,7 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        with args.file.open(encoding="utf-8") as log_file:
+        with args.file.open(encoding="utf-8-sig") as log_file:
             summary = analyze_lines(log_file)
     except (OSError, UnicodeError) as error:
         parser.exit(1, f"Could not read {args.file}: {error}\n")
@@ -143,4 +144,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # Keep the report printable when stdout uses a legacy encoding.
+    sys.stdout.reconfigure(errors="backslashreplace")
     raise SystemExit(main())

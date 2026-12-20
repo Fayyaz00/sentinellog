@@ -7,14 +7,33 @@ shows their original line numbers. It also flags repeated failed-login messages
 by service. It uses only Python's standard library and
 requires no account.
 
-In PowerShell, from this folder, run:
+Run the bundled synthetic sample from this folder in PowerShell.
 
 ```powershell
 py analyze.py sample.log
 ```
 
-To read another UTF-8 text log, replace `sample.log` with its path. Enclose paths
-containing spaces in quotes. Use synthetic or sanitized logs when sharing output.
+The default report shows two occurrences of the same database error and five
+failed-login messages for `auth-service`.
+
+```text
+Lines analyzed: 9
+INFO: 1
+WARN: 6
+ERROR: 2
+Unrecognized: 0
+
+Error messages:
+  2  Database connection failed (example lines: 3, 6)
+
+Failed-login findings (threshold: 5):
+  auth-service: 5 matching lines (example lines: 2, 4, 5, 7, 8)
+```
+
+To analyze another log, replace `sample.log` with its path and quote paths with
+spaces. The CLI accepts UTF-8 logs with or without a byte-order mark. It escapes
+characters that the output encoding cannot represent, for example `\u96ea`.
+Use synthetic or sanitized logs when sharing output.
 
 The initial parser expects one event per line in this format:
 
@@ -35,7 +54,7 @@ Other log formats may require a different parser.
 The rule counts recognized log messages containing `Invalid credentials`,
 case-insensitively, separately for each service. It reports a service after five
 matching lines across the entire file, with up to five example line numbers.
-Change the threshold with:
+Lower the threshold to include the single match for `admin-api` in the sample.
 
 ```powershell
 py analyze.py sample.log --failed-login-threshold 1
