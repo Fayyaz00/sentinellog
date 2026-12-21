@@ -1,0 +1,5 @@
+2026-02-03 09:15:00 WARN auth-service Authentication failed for synthetic_user_01
+2026-02-03 09:15:08 WARN auth-service Authentication failed for synthetic_user_01
+2026-02-03 09:15:15 WARN auth-service Authentication failed for synthetic_user_02
+2026-02-03 09:15:23 WARN auth-service Authentication failed for synthetic_user_03
+2026-02-03 09:15:31 WARN auth-service Authentication failed for synthetic_user_03
