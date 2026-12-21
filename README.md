@@ -69,6 +69,30 @@ and a few example locations. Memory still grows with the number and length of
 distinct error messages and services; this version is intended for local log files, not
 unbounded or high-cardinality log streams.
 
+## Failed-login baseline
+
+The synthetic fixtures in `fixtures/failed_login/` give the current rule a
+repeatable baseline. The expected triage outcome for these examples is to flag
+five actual failures for the same service within one minute.
+
+| Synthetic scenario | Expected alert | Current alert | Baseline result |
+| --- | --- | --- | --- |
+| `burst.txt` with five failures in 31 seconds | Yes | Yes | Correct alert |
+| `routine_retry.txt` with one failure followed by a success | No | No | Correct silence |
+| `spread_out.txt` with five failures over several days | No | Yes | False alert |
+| `help_text.txt` with five views of an article titled “Invalid credentials” | No | Yes | False alert |
+| `alternate_wording.txt` with five failures logged as “Authentication failed” | Yes | No | Missed alert |
+
+Replay all five scenarios through the CLI at its default threshold.
+
+```powershell
+py -m unittest -v test_failed_login_baseline
+```
+
+The baseline test passes when the CLI matches the current results in the table,
+including the known mistakes. The cases were selected to illustrate specific
+behaviors, so the results describe this fixture set only.
+
 Run the tests with:
 
 ```powershell

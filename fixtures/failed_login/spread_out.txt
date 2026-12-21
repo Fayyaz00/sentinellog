@@ -1,0 +1,5 @@
+2026-02-03 09:15:00 WARN auth-service Invalid credentials for synthetic_user_01
+2026-02-04 11:42:05 WARN auth-service Invalid credentials for synthetic_user_02
+2026-02-05 13:08:16 WARN auth-service Invalid credentials for synthetic_user_03
+2026-02-06 08:30:32 WARN auth-service Invalid credentials for synthetic_user_04
+2026-02-07 16:22:19 WARN auth-service Invalid credentials for synthetic_user_05

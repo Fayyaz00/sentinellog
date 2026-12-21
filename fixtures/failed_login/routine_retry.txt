@@ -1,0 +1,2 @@
+2026-02-03 09:15:00 WARN auth-service Invalid credentials for synthetic_user_01
+2026-02-03 09:15:20 INFO auth-service Login succeeded for synthetic_user_01
