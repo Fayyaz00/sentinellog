@@ -79,6 +79,23 @@ class LogAnalysisTests(unittest.TestCase):
         self.assertEqual(group.count, 8)
         self.assertEqual(group.example_lines, [1, 2, 3, 4, 5])
 
+    def test_failed_login_window_sorts_events_and_includes_boundary(self):
+        lines = [
+            "2026-01-10T14:36:00Z WARN auth Invalid credentials\n",
+            "2026-01-10 14:35:00 WARN auth Authentication failed\n",
+            "2026-01-10 14:36:00.000001 WARN auth Invalid credentials\n",
+        ]
+
+        group = analyze_lines(lines).failed_logins["auth"]
+        self.assertEqual(group.count, 2)
+        self.assertEqual(group.example_lines, [2, 1])
+
+    def test_invalid_timestamp_is_unrecognized_and_not_counted_as_a_failure(self):
+        summary = analyze_lines(["2026-02-30 14:35:00 WARN auth Invalid credentials\n"])
+
+        self.assertEqual(summary.unrecognized_count, 1)
+        self.assertFalse(summary.failed_logins)
+
     def test_cli_accepts_utf8_bom_on_first_line(self):
         script = Path(__file__).with_name("analyze.py")
         with tempfile.TemporaryDirectory() as directory:
@@ -116,20 +133,34 @@ class LogAnalysisTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(r"Profile lookup failed for user_\u96ea (example lines: 1)", result.stdout)
-        self.assertIn("Failed-login findings (threshold: 5):\n  None\n", result.stdout)
+        self.assertIn("Failed-login findings (threshold: 5, window: 60s):\n  None\n", result.stdout)
 
-    def test_invalid_thresholds_are_rejected_by_cli(self):
+    def test_cli_uses_configured_failed_login_window(self):
         script = Path(__file__).with_name("analyze.py")
-        for threshold in ("0", "-1", "abc"):
-            with self.subTest(threshold=threshold):
-                result = subprocess.run(
-                    [sys.executable, str(script), "unused.log", "--failed-login-threshold", threshold],
-                    capture_output=True,
-                    text=True,
-                    check=False,
-                )
-                self.assertEqual(result.returncode, 2)
-                self.assertIn("must be a positive integer", result.stderr)
+        log = script.with_name("sample.log")
+        result = subprocess.run(
+            [sys.executable, str(script), str(log), "--failed-login-window-seconds", "23"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Failed-login findings (threshold: 5, window: 23s):\n  None\n", result.stdout)
+
+    def test_invalid_failed_login_options_are_rejected_by_cli(self):
+        script = Path(__file__).with_name("analyze.py")
+        for option in ("--failed-login-threshold", "--failed-login-window-seconds"):
+            for value in ("0", "-1", "abc"):
+                with self.subTest(option=option, value=value):
+                    result = subprocess.run(
+                        [sys.executable, str(script), "unused.log", option, value],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("must be a positive integer", result.stderr)
 
 
 if __name__ == "__main__":
